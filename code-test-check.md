@@ -51,6 +51,7 @@ For each changed source file, read the full diff to understand:
 - **New UI states** — loading, error, empty, success, disabled, conditional rendering
 - **New props or configuration** — new inputs that change component behavior
 - **Removed code** — functionality that was deleted (tests for this may now be invalid)
+- **Date/time logic** — parsing, formatting, timezone behavior, DST/hour rollovers, and epoch units (milliseconds vs seconds)
 
 Build a checklist of **what should be tested** based on the source changes.
 
@@ -65,6 +66,7 @@ For each changed source file, locate corresponding test files:
 - Check for feature files (e.g., `*.feature` in BDD projects)
 - Check for page objects and step definitions related to the changed components
 - Search for any test file that imports or references the changed source file
+- Verify whether a complementary unit test file exists for the source file (for example, `foo.ts` and `foo.test.ts`)
 
 ### 4b. Evaluate Changed Test Files
 
@@ -78,6 +80,9 @@ For each test file that was added or modified in the diff, perform a detailed an
    - **Whether it's a shallow test** — does it just check that something renders without verifying meaningful behavior?
    - **Whether it mocks away the thing it should test** — are mocks hiding the real logic?
    - **Whether assertions are meaningful** — do the assertions verify the actual behavior change, or do they just assert on static/trivial values?
+   - **Whether test structure is clear** — does the test follow a readable Setup / Mocks / Run test / Asserts flow?
+   - **Whether test data is realistic** — do values reflect believable domain scenarios instead of placeholder-only data?
+   - **Whether date/time behavior is validated** — where relevant, are time-based paths explicitly tested (including mocked current time, for example with `advanceTo`)
 
 ### 4c. Evaluate Unchanged Test Files
 
@@ -86,6 +91,7 @@ For each source file that changed but whose tests were NOT updated:
 1. Find the existing test file
 2. Determine if the existing tests still cover the modified behavior
 3. Identify if the changes introduced new behavior not covered by any existing test
+4. Identify missing complementary unit test files for changed source files
 
 ## Step 5: Perform the Evaluation
 
@@ -130,6 +136,8 @@ Prioritize gaps by risk level. Things to flag:
 - New UI states (loading, error, empty, disabled) with no test
 - Modified functions where tests only cover the old behavior
 - Deleted code where existing tests may now be testing dead paths
+- Changed source files that do not have a complementary unit test file
+- Date/time-related behavior with no tests for formatting, timezone, DST/hour changes, or epoch units
 
 ### Category 3: Weak or Fragile Tests
 
@@ -145,6 +153,8 @@ Common weaknesses:
 - No negative test cases (only happy path)
 - Hardcoded test data that doesn't exercise boundary conditions
 - Tests that depend on execution order or shared mutable state
+- Tests that are hard to read because setup/mocks/execution/assertions are interleaved
+- Feature files with low-level, implementation-specific steps that are not English-readable to non-developers
 
 ### Category 4: Positive Observations
 
@@ -200,3 +210,5 @@ Wait for my response before taking any action.
 - Consider the testing patterns already established in the codebase and align suggestions accordingly
 - When suggesting new tests, follow the existing test style and framework conventions in the project
 - Distinguish between unit tests, integration tests, and e2e/BDD tests — different gaps may need different types of tests
+- For BDD projects, ensure `.feature` steps are high-level and understandable by out-of-house testers with no code context
+- For time-sensitive logic, explicitly check test coverage for mocked current time and unit/format consistency

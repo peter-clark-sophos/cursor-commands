@@ -56,6 +56,28 @@ Examine the diff and provide:
 
 ## Step 4: Review Focus Areas
 
+Before listing file-by-file focus areas, run this **General Checklist** across the PR:
+
+1. **License header for new files**
+   - Check that each newly added source file includes the `LICENSE.txt` reference header:
+   - `/**`
+   - ` * This file is subject to the terms and conditions defined in`
+   - ` * file 'LICENSE.txt', which is part of this source code package.`
+   - ` */`
+2. **Release versions in package manifests**
+   - If `package.json` changed, verify versioning/release values are updated correctly for the project workflow
+3. **Merge conflict leftovers**
+   - Confirm there are no unresolved conflict markers in changed files (`<<<<<<<`, `=======`, `>>>>>>>`)
+4. **README updates for new config**
+   - If new environment/configuration variables are introduced, verify corresponding updates in `README.md`
+5. **Security and input handling**
+   - Check that user-controlled input is validated/sanitized
+   - Flag potential injection issues (XSS, SQL injection, command/template injection) and unsafe interpolation
+6. **Jira ticket completeness**
+   - Confirm that the PR appears to cover all required changes from the linked Jira ticket; if unclear, ask the user to confirm scope
+7. **Scalability/performance for high-volume paths**
+   - Flag logic likely to struggle at scale (unbounded loops, N+1 patterns, missing pagination/batching, repeated heavy transforms)
+
 Provide a numbered list of files or directories to review, in logical order (foundational changes first, then core logic, then usages, then tests). For each item, briefly note what to focus on:
 
 - API or DB schema design considerations, if any
